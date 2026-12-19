@@ -1,1 +1,522 @@
 
+#include <iostream>
+#include <string>
+#include <cstdlib>
+using namespace std;
+
+// ------------------------------------------------------------
+//  HANG SO
+// ------------------------------------------------------------
+const int LOAI_CHINH = 1;
+const int LOAI_THAOLUAN = 2;
+const int LOAI_WORKSHOP = 3;
+
+const int GHI_DANH_OK = 0;
+const int GHI_DANH_TRUNG = 1;
+const int GHI_DANH_DAY = 2;
+
+const int MAX_PHIEN = 50;
+const int MAX_PHONG = 20;
+const int MAX_VE = 500;
+const double GIA_VE_CO_BAN = 200000;   
+
+// ============================================================
+//  LOP PhongHoi
+// ============================================================
+class PhongHoi {
+private:                                 
+    string ma;
+    string ten;
+    int sucChua;
+public:
+    PhongHoi();                                         
+    PhongHoi(string m, string t, int sc);              
+    PhongHoi(const PhongHoi& p);                        
+    ~PhongHoi();                                        
+
+    string getMa() const;
+    string getTen() const;
+    int getSucChua() const;
+
+    friend ostream& operator<<(ostream& os, const PhongHoi& p);   // ham ban
+};
+
+PhongHoi::PhongHoi() : ma(""), ten(""), sucChua(0) {}
+
+PhongHoi::PhongHoi(string m, string t, int sc) : ma(m), ten(t), sucChua(sc) {}
+
+PhongHoi::PhongHoi(const PhongHoi& p) : ma(p.ma), ten(p.ten), sucChua(p.sucChua) {}
+
+PhongHoi::~PhongHoi() {}
+
+string PhongHoi::getMa() const { return ma; }
+string PhongHoi::getTen() const { return ten; }
+int PhongHoi::getSucChua() const { return sucChua; }
+
+ostream& operator<<(ostream& os, const PhongHoi& p) {
+    os << "Phong " << p.ma << " - " << p.ten << " (suc chua " << p.sucChua << ")";
+    return os;
+}
+
+// ============================================================
+//  LOP CO SO TRUU TUONG: Phien
+// ============================================================
+class Phien {
+private:
+    string ma;
+    string ten;
+    PhongHoi* phong;                 
+protected:                           
+    string* dsGhiDanh;               
+    int soNguoi;
+public:
+    Phien(string m, string t, PhongHoi* p);
+    Phien(const Phien& p);                       
+    Phien& operator=(const Phien& p);            
+    virtual ~Phien();                            
+
+    string getMa() const;
+    string getTen() const;
+    PhongHoi* getPhong() const;
+    int getSoNguoi() const;
+    int sucChua() const;
+    bool daDay() const;
+    bool daGhiDanh(string maNguoi) const;
+    string getNguoi(int i) const;                
+
+    int ghiDanh(string maNguoi);                
+    
+    virtual int loai() const = 0;               
+    virtual string tenLoai() const = 0;          
+    virtual double phuPhi() const;               
+    virtual string moTa() const;                 
+    void hienThi() const;                       
+};
+
+Phien::Phien(string m, string t, PhongHoi* p) : ma(m), ten(t), phong(p), soNguoi(0) {
+    dsGhiDanh = new string[sucChua() > 0 ? sucChua() : 1];
+}
+
+Phien::Phien(const Phien& p) : ma(p.ma), ten(p.ten), phong(p.phong), soNguoi(p.soNguoi) {
+    dsGhiDanh = new string[sucChua() > 0 ? sucChua() : 1];
+    for (int i = 0; i < soNguoi; i++) dsGhiDanh[i] = p.dsGhiDanh[i];
+}
+
+Phien& Phien::operator=(const Phien& p) {
+    if (this != &p) {
+        delete[] dsGhiDanh;
+        ma = p.ma; ten = p.ten; phong = p.phong; soNguoi = p.soNguoi;
+        dsGhiDanh = new string[sucChua() > 0 ? sucChua() : 1];
+        for (int i = 0; i < soNguoi; i++) dsGhiDanh[i] = p.dsGhiDanh[i];
+    }
+    return *this;
+}
+
+Phien::~Phien() { delete[] dsGhiDanh; }
+
+string Phien::getMa() const { return ma; }
+string Phien::getTen() const { return ten; }
+PhongHoi* Phien::getPhong() const { return phong; }
+int Phien::getSoNguoi() const { return soNguoi; }
+int Phien::sucChua() const { return (phong != NULL) ? phong->getSucChua() : 0; }
+bool Phien::daDay() const { return soNguoi >= sucChua(); }
+
+bool Phien::daGhiDanh(string maNguoi) const {
+    for (int i = 0; i < soNguoi; i++)
+        if (dsGhiDanh[i] == maNguoi) return true;
+    return false;
+}
+
+string Phien::getNguoi(int i) const {
+    if (i < 0 || i >= soNguoi) return "";
+    return dsGhiDanh[i];
+}
+
+int Phien::ghiDanh(string maNguoi) {
+    if (daGhiDanh(maNguoi)) return GHI_DANH_TRUNG;
+    if (daDay()) return GHI_DANH_DAY;              
+    dsGhiDanh[soNguoi] = maNguoi;
+    soNguoi++;
+    return GHI_DANH_OK;
+}
+
+double Phien::phuPhi() const { return 0; }
+
+string Phien::moTa() const {
+    string s = tenLoai() + " [" + ma + "] " + ten;
+    if (phong != NULL) s += " - Phong " + phong->getTen();
+    s += " (" + to_string(soNguoi) + "/" + to_string(sucChua()) + ")";
+    return s;
+}
+
+void Phien::hienThi() const { cout << moTa() << endl; }
+
+// ============================================================
+//  PhienHopChinh : Phien
+// ============================================================
+class PhienHopChinh : public Phien {
+public:
+    PhienHopChinh(string m, string t, PhongHoi* p);
+    PhienHopChinh(const PhienHopChinh& p);
+    ~PhienHopChinh();
+    int loai() const override;
+    string tenLoai() const override;
+};
+
+PhienHopChinh::PhienHopChinh(string m, string t, PhongHoi* p) : Phien(m, t, p) {}
+PhienHopChinh::PhienHopChinh(const PhienHopChinh& p) : Phien(p) {}   // goi sao chep lop co so
+PhienHopChinh::~PhienHopChinh() {}
+int PhienHopChinh::loai() const { return LOAI_CHINH; }
+string PhienHopChinh::tenLoai() const { return "Phien hop chinh"; }
+
+// ============================================================
+//  PhienThaoLuan : PhienHopChinh
+// ============================================================
+class PhienThaoLuan : public PhienHopChinh {
+private:
+    string chuDe;
+public:
+    PhienThaoLuan(string m, string t, PhongHoi* p, string cd);
+    PhienThaoLuan(const PhienThaoLuan& p);
+    ~PhienThaoLuan();
+    int loai() const override;
+    string tenLoai() const override;
+    string moTa() const override;
+};
+
+PhienThaoLuan::PhienThaoLuan(string m, string t, PhongHoi* p, string cd)
+    : PhienHopChinh(m, t, p), chuDe(cd) {}
+PhienThaoLuan::PhienThaoLuan(const PhienThaoLuan& p) : PhienHopChinh(p), chuDe(p.chuDe) {}
+PhienThaoLuan::~PhienThaoLuan() {}
+int PhienThaoLuan::loai() const { return LOAI_THAOLUAN; }
+string PhienThaoLuan::tenLoai() const { return "Phien thao luan"; }
+string PhienThaoLuan::moTa() const { return Phien::moTa() + " - Chu de: " + chuDe; }
+
+// ============================================================
+//  Workshop : PhienThaoLuan
+// ============================================================
+class Workshop : public PhienThaoLuan {
+private:
+    double phiNguyenLieu;
+public:
+    Workshop(string m, string t, PhongHoi* p, string cd, double phi);
+    Workshop(const Workshop& w);
+    ~Workshop();
+    int loai() const override;
+    string tenLoai() const override;
+    double phuPhi() const override;
+    string moTa() const override;
+};
+
+Workshop::Workshop(string m, string t, PhongHoi* p, string cd, double phi)
+    : PhienThaoLuan(m, t, p, cd), phiNguyenLieu(phi) {}
+Workshop::Workshop(const Workshop& w) : PhienThaoLuan(w), phiNguyenLieu(w.phiNguyenLieu) {}
+Workshop::~Workshop() {}
+int Workshop::loai() const { return LOAI_WORKSHOP; }
+string Workshop::tenLoai() const { return "Workshop"; }
+double Workshop::phuPhi() const { return phiNguyenLieu; }
+string Workshop::moTa() const {
+    return PhienThaoLuan::moTa() + " - Phu phi nguyen lieu: " + to_string((long long)phiNguyenLieu);
+}
+
+// ============================================================
+//  LOP Ve
+// ============================================================
+class Ve {
+private:
+    string maVe;
+    string maNguoi;
+    string maPhien;
+    double gia;
+public:
+    Ve();
+    Ve(string mv, string mn, string mp, double g);
+    Ve(const Ve& v);
+    ~Ve();
+
+    string getMaVe() const;
+    string getMaNguoi() const;
+    string getMaPhien() const;
+    double getGia() const;
+
+    bool operator<(const Ve& v) const;     
+    bool operator==(const Ve& v) const;    
+    Ve& operator+=(double phi);           
+
+    friend ostream& operator<<(ostream& os, const Ve& v);   
+};
+
+Ve::Ve() : maVe(""), maNguoi(""), maPhien(""), gia(0) {}
+Ve::Ve(string mv, string mn, string mp, double g) : maVe(mv), maNguoi(mn), maPhien(mp), gia(g) {}
+Ve::Ve(const Ve& v) : maVe(v.maVe), maNguoi(v.maNguoi), maPhien(v.maPhien), gia(v.gia) {}
+Ve::~Ve() {}
+
+string Ve::getMaVe() const { return maVe; }
+string Ve::getMaNguoi() const { return maNguoi; }
+string Ve::getMaPhien() const { return maPhien; }
+double Ve::getGia() const { return gia; }
+
+bool Ve::operator<(const Ve& v) const { return gia < v.gia; }
+bool Ve::operator==(const Ve& v) const { return maVe == v.maVe; }
+
+Ve& Ve::operator+=(double phi) {
+    if (phi > 0) gia += phi;               
+    return *this;
+}
+
+ostream& operator<<(ostream& os, const Ve& v) {
+    os << "Ve " << v.maVe << " | Nguoi " << v.maNguoi << " | Phien " << v.maPhien
+       << " | Gia " << (long long)v.gia;
+    return os;
+}
+
+// ============================================================
+//  LOP QuanLyPhien 
+// ============================================================
+class QuanLyPhien {
+private:
+    Phien* ds[MAX_PHIEN];                 
+    int soPhien;
+    QuanLyPhien(const QuanLyPhien&);              
+    QuanLyPhien& operator=(const QuanLyPhien&);   
+public:
+    QuanLyPhien();
+    ~QuanLyPhien();                      
+    bool them(Phien* p);                
+    Phien* tim(string ma) const;          
+    Phien* layTheoChiSo(int i) const;     
+    int getSoPhien() const;
+    void hienThiTatCa() const;
+    double tongPhuPhi() const;
+};
+
+QuanLyPhien::QuanLyPhien() : soPhien(0) {}
+
+QuanLyPhien::~QuanLyPhien() {
+    for (int i = 0; i < soPhien; i++) delete ds[i];  
+}
+
+bool QuanLyPhien::them(Phien* p) {
+    if (p == NULL || soPhien >= MAX_PHIEN) return false;
+    if (tim(p->getMa()) != NULL) return false;       
+    ds[soPhien++] = p;
+    return true;
+}
+
+Phien* QuanLyPhien::tim(string ma) const {
+    for (int i = 0; i < soPhien; i++)
+        if (ds[i]->getMa() == ma) return ds[i];
+    return NULL;
+}
+
+Phien* QuanLyPhien::layTheoChiSo(int i) const {
+    if (i < 0 || i >= soPhien) return NULL;
+    return ds[i];
+}
+
+int QuanLyPhien::getSoPhien() const { return soPhien; }
+
+void QuanLyPhien::hienThiTatCa() const {
+    for (int i = 0; i < soPhien; i++) ds[i]->hienThi();   
+}
+
+double QuanLyPhien::tongPhuPhi() const {
+    double t = 0;
+    for (int i = 0; i < soPhien; i++) t += ds[i]->phuPhi();   
+    return t;
+}
+
+// ============================================================
+//  HAM NHAP DU LIEU AN TOAN 
+// ============================================================
+string catTrang(string s) {
+    int dau = 0, cuoi = (int)s.size() - 1;
+    while (dau <= cuoi && (s[dau] == ' ' || s[dau] == '\t' || s[dau] == '\r')) dau++;
+    while (cuoi >= dau && (s[cuoi] == ' ' || s[cuoi] == '\t' || s[cuoi] == '\r')) cuoi--;
+    return s.substr(dau, cuoi - dau + 1);
+}
+
+string docDong() {
+    string s;
+    if (!getline(cin, s)) {               
+        cout << endl << "Het du lieu nhap. Thoat chuong trinh." << endl;
+        exit(0);
+    }
+    return catTrang(s);
+}
+
+string docChuoi(string nhac) {             
+    while (true) {
+        cout << nhac;
+        string s = docDong();
+        if (s.empty()) cout << "  [Loi] Khong duoc de trong. Moi nhap lai." << endl;
+        else return s;
+    }
+}
+
+int docSo(string nhac, int tu, int den) {   
+    while (true) {
+        cout << nhac;
+        string s = docDong();
+        if (s.empty()) { cout << "  [Loi] Khong duoc de trong. Moi nhap lai." << endl; continue; }
+        bool hopLe = true;
+        for (size_t i = 0; i < s.size(); i++)
+            if (s[i] < '0' || s[i] > '9') hopLe = false;
+        if (!hopLe) { cout << "  [Loi] Phai nhap so nguyen khong am (khong nhap chu). Moi nhap lai." << endl; continue; }
+        if (s.size() > 9) { cout << "  [Loi] So qua lon. Moi nhap lai." << endl; continue; }
+        int v = atoi(s.c_str());
+        if (v < tu || v > den) {
+            cout << "  [Loi] Gia tri phai tu " << tu << " den " << den << ". Moi nhap lai." << endl;
+            continue;
+        }
+        return v;
+    }
+}
+
+// ============================================================
+//  CAC CHUC NANG 
+// ============================================================
+int timPhong(PhongHoi dsPhong[], int soPhong, string ma) {
+    for (int i = 0; i < soPhong; i++)
+        if (dsPhong[i].getMa() == ma) return i;
+    return -1;
+}
+
+void hienThiMenu() {
+    cout << endl;
+    cout << "========== QUAN LY HOI NGHI VA SU KIEN ==========" << endl;
+    cout << "1. Tao phong hoi" << endl;
+    cout << "2. Tao phien" << endl;
+    cout << "3. Ghi danh vao phien (phat hanh ve)" << endl;
+    cout << "4. Danh sach phien" << endl;
+    cout << "5. Danh sach tham du theo phien" << endl;
+    cout << "6. Danh sach ve va tong thu phi" << endl;
+    cout << "0. Thoat" << endl;
+    cout << "=================================================" << endl;
+}
+
+void chucNangTaoPhong(PhongHoi dsPhong[], int& soPhong) {
+    cout << "--- TAO PHONG HOI ---" << endl;
+    if (soPhong >= MAX_PHONG) { cout << "[Loi] Da het cho luu phong (toi da " << MAX_PHONG << ")." << endl; return; }
+    string ma = docChuoi("Ma phong: ");
+    if (timPhong(dsPhong, soPhong, ma) != -1) { cout << "[Loi] Ma phong " << ma << " da ton tai." << endl; return; }
+    string ten = docChuoi("Ten phong: ");
+    int sc = docSo("Suc chua (1-1000): ", 1, 1000);
+    dsPhong[soPhong] = PhongHoi(ma, ten, sc);
+    soPhong++;
+    cout << "Da tao: " << dsPhong[soPhong - 1] << endl;
+}
+
+void chucNangTaoPhien(QuanLyPhien& ql, PhongHoi dsPhong[], int soPhong) {
+    cout << "--- TAO PHIEN ---" << endl;
+    if (soPhong == 0) { cout << "[Loi] Chua co phong hoi nao. Hay tao phong truoc (chuc nang 1)." << endl; return; }
+    cout << "Loai phien: 1. Phien hop chinh   2. Phien thao luan   3. Workshop" << endl;
+    int loai = docSo("Chon loai (1-3): ", 1, 3);
+    string ma = docChuoi("Ma phien: ");
+    if (ql.tim(ma) != NULL) { cout << "[Loi] Ma phien " << ma << " da ton tai." << endl; return; }
+    string ten = docChuoi("Ten phien: ");
+    cout << "Danh sach phong:" << endl;
+    for (int i = 0; i < soPhong; i++) cout << "  " << (i + 1) << ". " << dsPhong[i] << endl;
+    int vt = docSo("Chon phong (so thu tu): ", 1, soPhong);
+    PhongHoi* phong = &dsPhong[vt - 1];
+
+    Phien* p = NULL;
+    if (loai == 1) {
+        p = new PhienHopChinh(ma, ten, phong);
+    } else if (loai == 2) {
+        string cd = docChuoi("Chu de thao luan: ");
+        p = new PhienThaoLuan(ma, ten, phong, cd);
+    } else {
+        string cd = docChuoi("Chu de workshop: ");
+        int phi = docSo("Phu phi nguyen lieu (VND, 0-100000000): ", 0, 100000000);
+        p = new Workshop(ma, ten, phong, cd, phi);
+    }
+    if (!ql.them(p)) {
+        delete p;
+        cout << "[Loi] Khong the them phien (da day)." << endl;
+        return;
+    }
+    cout << "Da tao phien: ";
+    p->hienThi();
+}
+
+void chucNangGhiDanh(QuanLyPhien& ql, Ve dsVe[], int& soVe) {
+    cout << "--- GHI DANH VAO PHIEN ---" << endl;
+    if (ql.getSoPhien() == 0) { cout << "[Loi] Chua co phien nao. Hay tao phien truoc (chuc nang 2)." << endl; return; }
+    if (soVe >= MAX_VE) { cout << "[Loi] Da het cho luu ve." << endl; return; }
+    ql.hienThiTatCa();
+    int vt = docSo("Chon phien (so thu tu): ", 1, ql.getSoPhien());
+    Phien* p = ql.layTheoChiSo(vt - 1);
+    string maNguoi = docChuoi("Ma nguoi tham du: ");
+
+    int kq = p->ghiDanh(maNguoi);
+    if (kq == GHI_DANH_TRUNG) {
+        cout << "[Loi] Nguoi " << maNguoi << " da ghi danh phien " << p->getMa() << " roi." << endl;
+    } else if (kq == GHI_DANH_DAY) {
+        cout << "[Loi] Phien " << p->getMa() << " da het cho (" << p->getSoNguoi() << "/" << p->sucChua() << ")." << endl;
+    } else {
+        Ve v("V" + to_string(soVe + 1), maNguoi, p->getMa(), GIA_VE_CO_BAN);
+        v += p->phuPhi();                        
+        dsVe[soVe] = v;
+        soVe++;
+        cout << "Ghi danh thanh cong. " << dsVe[soVe - 1] << endl;
+    }
+}
+
+void chucNangDanhSachPhien(const QuanLyPhien& ql) {
+    cout << "--- DANH SACH PHIEN ---" << endl;
+    if (ql.getSoPhien() == 0) { cout << "(Chua co phien nao)" << endl; return; }
+    ql.hienThiTatCa();
+}
+
+void chucNangDanhSachThamDu(const QuanLyPhien& ql) {
+    cout << "--- DANH SACH THAM DU THEO PHIEN ---" << endl;
+    if (ql.getSoPhien() == 0) { cout << "(Chua co phien nao)" << endl; return; }
+    for (int i = 0; i < ql.getSoPhien(); i++) {
+        Phien* p = ql.layTheoChiSo(i);
+        p->hienThi();
+        if (p->getSoNguoi() == 0) cout << "    (chua co nguoi ghi danh)" << endl;
+        for (int j = 0; j < p->getSoNguoi(); j++)
+            cout << "    " << (j + 1) << ". " << p->getNguoi(j) << endl;
+    }
+}
+
+void chucNangTongThu(const Ve dsVe[], int soVe) {
+    cout << "--- DANH SACH VE VA TONG THU PHI ---" << endl;
+    if (soVe == 0) { cout << "(Chua phat hanh ve nao)" << endl; return; }
+    double tong = 0;
+    int max = 0;
+    for (int i = 0; i < soVe; i++) {
+        cout << dsVe[i] << endl;
+        tong += dsVe[i].getGia();
+        if (dsVe[max] < dsVe[i]) max = i;         
+    }
+    cout << "Tong thu phi: " << (long long)tong << " VND (" << soVe << " ve)" << endl;
+    cout << "Ve gia cao nhat: " << dsVe[max] << endl;
+}
+// ============================================================
+//  MAIN
+// ============================================================
+int main() {
+    PhongHoi dsPhong[MAX_PHONG];       
+    int soPhong = 0;
+    Ve dsVe[MAX_VE];                   
+    int soVe = 0;
+    QuanLyPhien ql;
+
+    int chon;
+    do {
+        hienThiMenu();
+        chon = docSo("Chon chuc nang (0-6): ", 0, 6);
+        switch (chon) {
+            case 1: chucNangTaoPhong(dsPhong, soPhong); break;
+            case 2: chucNangTaoPhien(ql, dsPhong, soPhong); break;
+            case 3: chucNangGhiDanh(ql, dsVe, soVe); break;
+            case 4: chucNangDanhSachPhien(ql); break;
+            case 5: chucNangDanhSachThamDu(ql); break;
+            case 6: chucNangTongThu(dsVe, soVe); break;
+            case 0: cout << "Tam biet!" << endl; break;
+        }
+    } while (chon != 0);
+    return 0;
+}
