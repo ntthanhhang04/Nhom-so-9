@@ -1,1 +1,47 @@
+class DienGia : public NguoiThamDu {
+public:
+    DienGia(string ma, string ten)
+        : NguoiThamDu(ma, ten) {
+    }
 
+    float phiThamDu() override {
+        return 0;
+    }
+
+    bool quyenTruyCap(const Phien& p) override {
+        return true;
+    }
+};
+
+class BanToChuc : public NguoiThamDu {
+public:
+    BanToChuc(string ma, string ten)
+        : NguoiThamDu(ma, ten) {
+    }
+
+    float phiThamDu() override {
+        return 0;
+    }
+
+    bool quyenTruyCap(const Phien& p) override {
+        return true;
+    }
+};
+
+class NguoiThamDuFactory {
+public:
+    static NguoiThamDu* taoNguoiThamDu(
+        int loai, string ma, string ten) {
+
+        switch (loai) {
+        case 1:
+            return new DienGia(ma, ten);
+
+        case 2:
+            return new BanToChuc(ma, ten);
+
+        default:
+            return nullptr;
+        }
+    }
+};
