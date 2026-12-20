@@ -1,93 +1,68 @@
-#include <iostream>
-#include <string>
-#include <iomanip>
-
-using namespace std;
-
-struct Phien {
-    string maPhien;
-    bool chiDanhChoVIP;
-};
-
-// Lop truu tuong
 class NguoiThamDu {
 protected:
-    string ma;
-    string ten;
-    string email;
-    double phiCoBan;
+    string ma, ten, email;
 
 public:
-    NguoiThamDu(string ma, string ten, string email, double phiCoBan = 1000000.0)
-        : ma(ma), ten(ten), email(email), phiCoBan(phiCoBan) {}
+    NguoiThamDu(string ma, string ten, string email)
+        : ma(ma), ten(ten), email(email) {}
 
-    virtual ~NguoiThamDu() {}
+    virtual ~NguoiThamDu() = default;
 
     virtual double phiThamDu() const = 0;
     virtual bool quyenTruyCap(const Phien& p) const = 0;
     virtual string loaiNguoi() const = 0;
 };
 
-// 1. KhachThuong
 class KhachThuong : public NguoiThamDu {
 public:
-    KhachThuong(string ma, string ten, string email, double phiCoBan = 1000000.0)
-        : NguoiThamDu(ma, ten, email, phiCoBan) {}
+    KhachThuong(string ma, string ten, string email)
+        : NguoiThamDu(ma, ten, email) {}
 
-    double phiThamDu() const { return phiCoBan; }
-    bool quyenTruyCap(const Phien& p) const { return !p.chiDanhChoVIP; }
-    string loaiNguoi() const { return "Khach thuong"; }
+    double phiThamDu() const override {
+        return 1000000;
+    }
+
+    bool quyenTruyCap(const Phien& p) const override {
+        return !p.isVIP();
+    }
+
+    string loaiNguoi() const override {
+        return "Khach thuong";
+    }
 };
 
-// 2. KhachDangKySom
 class KhachDangKySom : public NguoiThamDu {
-private:
-    double tyLeGiam;
 public:
-    KhachDangKySom(string ma, string ten, string email,
-                   double phiCoBan = 1000000.0, double tyLeGiam = 0.15)
-        : NguoiThamDu(ma, ten, email, phiCoBan), tyLeGiam(tyLeGiam) {}
+    KhachDangKySom(string ma, string ten, string email)
+        : NguoiThamDu(ma, ten, email) {}
 
-    double phiThamDu() const { return phiCoBan * (1.0 - tyLeGiam); }
-    bool quyenTruyCap(const Phien& p) const { return !p.chiDanhChoVIP; }
-    string loaiNguoi() const { return "Khach dang ky som"; }
+    double phiThamDu() const override {
+        return 800000;
+    }
+
+    bool quyenTruyCap(const Phien& p) const override {
+        return !p.isVIP();
+    }
+
+    string loaiNguoi() const override {
+        return "Khach dang ky som";
+    }
 };
 
-// 3. KhachVIP
 class KhachVIP : public NguoiThamDu {
-private:
-    double tyLeUuDai;
 public:
-    KhachVIP(string ma, string ten, string email,
-             double phiCoBan = 1000000.0, double tyLeUuDai = 0.30)
-        : NguoiThamDu(ma, ten, email, phiCoBan), tyLeUuDai(tyLeUuDai) {}
+    KhachVIP(string ma, string ten, string email)
+        : NguoiThamDu(ma, ten, email) {}
 
-    double phiThamDu() const { return phiCoBan * (1.0 - tyLeUuDai); }
-    bool quyenTruyCap(const Phien& p) const { return true; }
-    string loaiNguoi() const { return "Khach VIP"; }
+    double phiThamDu() const override {
+        return 1500000;
+    }
+
+    bool quyenTruyCap(const Phien& p) const override {
+        return true;
+    }
+
+    string loaiNguoi() const override {
+        return "Khach VIP";
+    }
 };
-
-int main() {
-    Phien pThuong = {"P01", false};
-    Phien pVIP = {"P02", true};
-
-    NguoiThamDu* ds[3];
-    ds[0] = new KhachThuong("KT01", "Nguyen Van A", "a@mail.com");
-    ds[1] = new KhachDangKySom("KS01", "Tran Thi B", "b@mail.com");
-    ds[2] = new KhachVIP("KV01", "Le Minh C", "c@mail.com");
-
-    cout << fixed << setprecision(0);
-    for (int i = 0; i < 3; i++) {
-        cout << ds[i]->loaiNguoi()
-             << " | Phi: " << ds[i]->phiThamDu()
-             << " | P.Thuong: " << (ds[i]->quyenTruyCap(pThuong) ? "Co" : "Khong")
-             << " | P.VIP: " << (ds[i]->quyenTruyCap(pVIP) ? "Co" : "Khong") << endl;
-    }
-
-    for (int i = 0; i < 3; i++) {
-        delete ds[i];
-        ds[i] = NULL;
-    }
-
-    return 0;
-}
