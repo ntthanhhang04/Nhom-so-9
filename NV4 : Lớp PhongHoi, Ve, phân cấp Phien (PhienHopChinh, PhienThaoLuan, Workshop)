@@ -4,9 +4,9 @@
 using namespace std;
 
 enum class LoaiPhien {
-    HOP_CHINH = 1,
-    THAO_LUAN = 2,
-    WORKSHOP = 3
+    HOP_CHINH ,
+    THAO_LUAN ,
+    WORKSHOP 
 };
 
 enum class KetQuaGhiDanh {
