@@ -80,8 +80,7 @@ public:
         if (i < 0 || i >= soNguoi) return "";
         return dsGhiDanh[i];
     }
- 
-    // [SUA] int -> KetQuaGhiDanh
+    
     KetQuaGhiDanh ghiDanh(string maNguoi) {
         if (daGhiDanh(maNguoi)) return KetQuaGhiDanh::TRUNG;
         if (daDay()) return KetQuaGhiDanh::DAY;
