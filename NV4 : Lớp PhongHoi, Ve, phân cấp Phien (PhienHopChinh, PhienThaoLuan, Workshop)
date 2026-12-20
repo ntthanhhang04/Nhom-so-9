@@ -228,57 +228,5 @@ ostream& operator<<(ostream& os, const Ve& v) {
        << " | Gia " << (long long)v.gia;
     return os;
 }
-class QuanLyPhien {
-private:
-    Phien* ds[MAX_PHIEN];                 
-    int soPhien;
-    QuanLyPhien(const QuanLyPhien&);              
-    QuanLyPhien& operator=(const QuanLyPhien&);   
-public:
-    QuanLyPhien();
-    ~QuanLyPhien();                      
-    bool them(Phien* p);                
-    Phien* tim(string ma) const;          
-    Phien* layTheoChiSo(int i) const;     
-    int getSoPhien() const;
-    void hienThiTatCa() const;
-    double tongPhuPhi() const;
-};
-
-QuanLyPhien::QuanLyPhien() : soPhien(0) {}
-
-QuanLyPhien::~QuanLyPhien() {
-    for (int i = 0; i < soPhien; i++) delete ds[i];  
-}
-
-bool QuanLyPhien::them(Phien* p) {
-    if (p == NULL || soPhien >= MAX_PHIEN) return false;
-    if (tim(p->getMa()) != NULL) return false;       
-    ds[soPhien++] = p;
-    return true;
-}
-
-Phien* QuanLyPhien::tim(string ma) const {
-    for (int i = 0; i < soPhien; i++)
-        if (ds[i]->getMa() == ma) return ds[i];
-    return NULL;
-}
-
-Phien* QuanLyPhien::layTheoChiSo(int i) const {
-    if (i < 0 || i >= soPhien) return NULL;
-    return ds[i];
-}
-
-int QuanLyPhien::getSoPhien() const { return soPhien; }
-
-void QuanLyPhien::hienThiTatCa() const {
-    for (int i = 0; i < soPhien; i++) ds[i]->hienThi();   
-}
-
-double QuanLyPhien::tongPhuPhi() const {
-    double t = 0;
-    for (int i = 0; i < soPhien; i++) t += ds[i]->phuPhi();   
-    return t;
-}
 
 
