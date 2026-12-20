@@ -8,9 +8,17 @@ public:
 
     virtual ~NguoiThamDu() = default;
 
+    string getMa() const { return ma; }
+    string getTen() const { return ten; }
+    string getEmail() const { return email; }
+
     virtual double phiThamDu() const = 0;
     virtual bool quyenTruyCap(const Phien& p) const = 0;
     virtual string loaiNguoi() const = 0;
+
+    virtual bool duocThamDuTiec() const {
+        return false;
+    }
 };
 
 class KhachThuong : public NguoiThamDu {
@@ -23,7 +31,7 @@ public:
     }
 
     bool quyenTruyCap(const Phien& p) const override {
-        return !p.isVIP();
+        return p.loai() == LoaiPhien::HOP_CHINH;
     }
 
     string loaiNguoi() const override {
@@ -31,17 +39,13 @@ public:
     }
 };
 
-class KhachDangKySom : public NguoiThamDu {
+class KhachDangKySom : public KhachThuong {
 public:
     KhachDangKySom(string ma, string ten, string email)
-        : NguoiThamDu(ma, ten, email) {}
+        : KhachThuong(ma, ten, email) {}
 
     double phiThamDu() const override {
         return 800000;
-    }
-
-    bool quyenTruyCap(const Phien& p) const override {
-        return !p.isVIP();
     }
 
     string loaiNguoi() const override {
@@ -49,16 +53,20 @@ public:
     }
 };
 
-class KhachVIP : public NguoiThamDu {
+class KhachVIP : public KhachDangKySom {
 public:
     KhachVIP(string ma, string ten, string email)
-        : NguoiThamDu(ma, ten, email) {}
+        : KhachDangKySom(ma, ten, email) {}
 
     double phiThamDu() const override {
         return 1500000;
     }
 
     bool quyenTruyCap(const Phien& p) const override {
+        return true;
+    }
+
+    bool duocThamDuTiec() const override {
         return true;
     }
 
