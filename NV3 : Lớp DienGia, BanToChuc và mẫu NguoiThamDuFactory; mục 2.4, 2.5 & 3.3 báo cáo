@@ -1,44 +1,61 @@
 class DienGia : public NguoiThamDu {
 public:
-    DienGia(string ma, string ten)
-        : NguoiThamDu(ma, ten) {
+    DienGia(string ma, string ten, string email)
+        : NguoiThamDu(ma, ten, email) {
     }
 
-    float phiThamDu() override {
+    double phiThamDu() const override {
         return 0;
     }
 
-    bool quyenTruyCap(const Phien& p) override {
+    bool quyenTruyCap(const Phien& p) const override {
         return true;
+    }
+
+    string loaiNguoi() const override {
+        return "Dien gia";
     }
 };
 
 class BanToChuc : public NguoiThamDu {
 public:
-    BanToChuc(string ma, string ten)
-        : NguoiThamDu(ma, ten) {
+    BanToChuc(string ma, string ten, string email)
+        : NguoiThamDu(ma, ten, email) {
     }
 
-    float phiThamDu() override {
+    double phiThamDu() const override {
         return 0;
     }
 
-    bool quyenTruyCap(const Phien& p) override {
+    bool quyenTruyCap(const Phien& p) const override {
         return true;
+    }
+
+    string loaiNguoi() const override {
+        return "Ban to chuc";
     }
 };
 
 class NguoiThamDuFactory {
 public:
     static NguoiThamDu* taoNguoiThamDu(
-        int loai, string ma, string ten) {
+        int loai, string ma, string ten, string email) {
 
         switch (loai) {
         case 1:
-            return new DienGia(ma, ten);
+            return new KhachThuong(ma, ten, email);
 
         case 2:
-            return new BanToChuc(ma, ten);
+            return new KhachDangKySom(ma, ten, email);
+
+        case 3:
+            return new KhachVIP(ma, ten, email);
+
+        case 4:
+            return new DienGia(ma, ten, email);
+
+        case 5:
+            return new BanToChuc(ma, ten, email);
 
         default:
             return nullptr;
