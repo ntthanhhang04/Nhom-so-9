@@ -1,9 +1,5 @@
 
-#include <iostream>
-#include <string>
-using namespace std;
  
-// ===== [MOI] Thong nhat enum =====
 enum class LoaiPhien {
     HOP_CHINH,
     THAO_LUAN,
@@ -15,7 +11,6 @@ enum class KetQuaGhiDanh {
     TRUNG,
     DAY
 };
-// =================================
  
 class PhongHoi {
 private:
@@ -30,7 +25,7 @@ public:
     string getTen() const { return ten; }
     int getSucChua() const { return sucChua; }
  
-    friend ostream& operator<<(ostream& os, const PhongHoi& p) {   // ham ban
+    friend ostream& operator<<(ostream& os, const PhongHoi& p) {  
         os << "Phong " << p.ma << " - " << p.ten << " (suc chua " << p.sucChua << ")";
         return os;
     }
@@ -40,10 +35,10 @@ class Phien {
 private:
     string ma;
     string ten;
-    PhongHoi* phong;          // ket hop: Phien chi tro toi phong, khong so huu
-    string* dsGhiDanh;        // mang cap phat dong -> can Rule of Three
+    PhongHoi* phong;          
+    string* dsGhiDanh;       
     int soNguoi;
-    static int demPhien;      // static: so phien dang ton tai
+    static int demPhien;      
 public:
     Phien(string m, string t, PhongHoi* p) : ma(m), ten(t), phong(p), soNguoi(0) {
         dsGhiDanh = new string[sucChua() > 0 ? sucChua() : 1];
@@ -96,7 +91,7 @@ public:
         return KetQuaGhiDanh::THANH_CONG;
     }
  
-    virtual LoaiPhien loai() const = 0;     // [SUA] int -> LoaiPhien
+    virtual LoaiPhien loai() const = 0;     
     virtual string tenLoai() const = 0;
  
     virtual double phuPhi() const { return 0; }
@@ -116,7 +111,7 @@ int Phien::demPhien = 0;
 class PhienHopChinh : public Phien {
 public:
     PhienHopChinh(string m, string t, PhongHoi* p) : Phien(m, t, p) {}
-    LoaiPhien loai() const override { return LoaiPhien::HOP_CHINH; }      // [SUA]
+    LoaiPhien loai() const override { return LoaiPhien::HOP_CHINH; }     
     string tenLoai() const override { return "Phien hop chinh"; }
 };
  
@@ -126,7 +121,7 @@ private:
 public:
     PhienThaoLuan(string m, string t, PhongHoi* p, string cd) : PhienHopChinh(m, t, p), chuDe(cd) {}
     string getChuDe() const { return chuDe; }
-    LoaiPhien loai() const override { return LoaiPhien::THAO_LUAN; }      // [SUA]
+    LoaiPhien loai() const override { return LoaiPhien::THAO_LUAN; }     
     string tenLoai() const override { return "Phien thao luan"; }
     string moTaThem() const override { return " - Chu de: " + chuDe; }
 };
@@ -137,7 +132,7 @@ private:
 public:
     Workshop(string m, string t, PhongHoi* p, string cd, double phi)
         : PhienThaoLuan(m, t, p, cd), phiNguyenLieu(phi) {}
-    LoaiPhien loai() const override { return LoaiPhien::WORKSHOP; }       // [SUA]
+    LoaiPhien loai() const override { return LoaiPhien::WORKSHOP; }       
     string tenLoai() const override { return "Workshop"; }
     double phuPhi() const override { return phiNguyenLieu; }
     string moTaThem() const override {
