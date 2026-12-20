@@ -1,9 +1,4 @@
 
-#include <iostream>
-#include <string>
-#include <cstdlib>
-using namespace std;
-
 // ------------------------------------------------------------
 //  HANG SO
 // ------------------------------------------------------------
@@ -494,29 +489,4 @@ void chucNangTongThu(const Ve dsVe[], int soVe) {
     cout << "Tong thu phi: " << (long long)tong << " VND (" << soVe << " ve)" << endl;
     cout << "Ve gia cao nhat: " << dsVe[max] << endl;
 }
-// ============================================================
-//  MAIN
-// ============================================================
-int main() {
-    PhongHoi dsPhong[MAX_PHONG];       
-    int soPhong = 0;
-    Ve dsVe[MAX_VE];                   
-    int soVe = 0;
-    QuanLyPhien ql;
 
-    int chon;
-    do {
-        hienThiMenu();
-        chon = docSo("Chon chuc nang (0-6): ", 0, 6);
-        switch (chon) {
-            case 1: chucNangTaoPhong(dsPhong, soPhong); break;
-            case 2: chucNangTaoPhien(ql, dsPhong, soPhong); break;
-            case 3: chucNangGhiDanh(ql, dsVe, soVe); break;
-            case 4: chucNangDanhSachPhien(ql); break;
-            case 5: chucNangDanhSachThamDu(ql); break;
-            case 6: chucNangTongThu(dsVe, soVe); break;
-            case 0: cout << "Tam biet!" << endl; break;
-        }
-    } while (chon != 0);
-    return 0;
-}
