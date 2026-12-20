@@ -1,167 +1,319 @@
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
 enum class LoaiPhien {
-    HOP_CHINH,
-    THAO_LUAN,
-    WORKSHOP
+    HOP_CHINH = 1,
+    THAO_LUAN = 2,
+    WORKSHOP = 3
 };
- 
+
 enum class KetQuaGhiDanh {
     THANH_CONG,
     TRUNG,
-    DAY
+    DAY,
+    MA_NGUOI_KHONG_HOP_LE
 };
- 
+
 class PhongHoi {
 private:
     string ma;
     string ten;
     int sucChua;
+
 public:
     PhongHoi() : ma(""), ten(""), sucChua(0) {}
-    PhongHoi(string m, string t, int sc) : ma(m), ten(t), sucChua(sc) {}
- 
-    string getMa() const { return ma; }
-    string getTen() const { return ten; }
-    int getSucChua() const { return sucChua; }
- 
-    friend ostream& operator<<(ostream& os, const PhongHoi& p) {  
-        os << "Phong " << p.ma << " - " << p.ten << " (suc chua " << p.sucChua << ")";
+
+    PhongHoi(const string& ma, const string& ten, int sucChua)
+        : ma(ma), ten(ten), sucChua(sucChua > 0 ? sucChua : 0) {}
+
+    string getMa() const {
+        return ma;
+    }
+
+    string getTen() const {
+        return ten;
+    }
+
+    int getSucChua() const {
+        return sucChua;
+    }
+
+    bool hopLe() const {
+        return !ma.empty() && !ten.empty() && sucChua > 0;
+    }
+
+    friend ostream& operator<<(ostream& os, const PhongHoi& phong) {
+        os << "Phong " << phong.ma
+           << " - " << phong.ten
+           << " (suc chua: " << phong.sucChua << ")";
         return os;
     }
 };
- 
+
 class Phien {
 private:
     string ma;
     string ten;
-    PhongHoi* phong;          
-    string* dsGhiDanh;       
-    int soNguoi;
-    static int demPhien;      
+    PhongHoi* phong;               
+    vector<string> dsGhiDanh;        
+    static int demPhien;
+
 public:
-    Phien(string m, string t, PhongHoi* p) : ma(m), ten(t), phong(p), soNguoi(0) {
-        dsGhiDanh = new string[sucChua() > 0 ? sucChua() : 1];
-        demPhien++;
+    Phien(const string& ma, const string& ten, PhongHoi* phong)
+        : ma(ma), ten(ten), phong(phong) {
+        ++demPhien;
     }
- 
-    Phien(const Phien& p) : ma(p.ma), ten(p.ten), phong(p.phong), soNguoi(p.soNguoi) {
-        dsGhiDanh = new string[sucChua() > 0 ? sucChua() : 1];
-        for (int i = 0; i < soNguoi; i++) dsGhiDanh[i] = p.dsGhiDanh[i];
-        demPhien++;
+
+    Phien(const Phien& phien)
+        : ma(phien.ma),
+          ten(phien.ten),
+          phong(phien.phong),
+          dsGhiDanh(phien.dsGhiDanh) {
+        ++demPhien;
     }
- 
-    Phien& operator=(const Phien& p) {
-        if (this != &p) {
-            delete[] dsGhiDanh;
-            ma = p.ma; ten = p.ten; phong = p.phong; soNguoi = p.soNguoi;
-            dsGhiDanh = new string[sucChua() > 0 ? sucChua() : 1];
-            for (int i = 0; i < soNguoi; i++) dsGhiDanh[i] = p.dsGhiDanh[i];
+
+    Phien& operator=(const Phien& phien) {
+        if (this != &phien) {
+            ma = phien.ma;
+            ten = phien.ten;
+            phong = phien.phong;
+            dsGhiDanh = phien.dsGhiDanh;
         }
         return *this;
     }
- 
-    virtual ~Phien() { delete[] dsGhiDanh; demPhien--; }
- 
-    static int soPhienDangCo() { return demPhien; }   // ham static
- 
-    string getMa() const { return ma; }
-    string getTen() const { return ten; }
-    PhongHoi* getPhong() const { return phong; }
-    int getSoNguoi() const { return soNguoi; }
-    int sucChua() const { return (phong != nullptr) ? phong->getSucChua() : 0; }
-    bool daDay() const { return soNguoi >= sucChua(); }
- 
-    bool daGhiDanh(string maNguoi) const {
-        for (int i = 0; i < soNguoi; i++)
-            if (dsGhiDanh[i] == maNguoi) return true;
+
+    virtual ~Phien() {
+        --demPhien;
+    }
+
+    static int soPhienDangCo() {
+        return demPhien;
+    }
+
+    string getMa() const {
+        return ma;
+    }
+
+    string getTen() const {
+        return ten;
+    }
+
+    PhongHoi* getPhong() const {
+        return phong;
+    }
+
+    int getSoNguoi() const {
+        return static_cast<int>(dsGhiDanh.size());
+    }
+
+    int sucChua() const {
+        return (phong != NULL) ? phong->getSucChua() : 0;
+    }
+
+    bool daDay() const {
+        return sucChua() <= 0 || getSoNguoi() >= sucChua();
+    }
+
+    bool daGhiDanh(const string& maNguoi) const {
+        for (size_t i = 0; i < dsGhiDanh.size(); ++i) {
+            if (dsGhiDanh[i] == maNguoi) {
+                return true;
+            }
+        }
         return false;
     }
- 
-    string getNguoi(int i) const {
-        if (i < 0 || i >= soNguoi) return "";
-        return dsGhiDanh[i];
+
+    string getNguoi(int viTri) const {
+        if (viTri < 0 || viTri >= getSoNguoi()) {
+            return "";
+        }
+        return dsGhiDanh[static_cast<size_t>(viTri)];
     }
-    
-    KetQuaGhiDanh ghiDanh(string maNguoi) {
-        if (daGhiDanh(maNguoi)) return KetQuaGhiDanh::TRUNG;
-        if (daDay()) return KetQuaGhiDanh::DAY;
-        dsGhiDanh[soNguoi++] = maNguoi;
+
+    const vector<string>& getDanhSachGhiDanh() const {
+        return dsGhiDanh;
+    }
+
+    KetQuaGhiDanh ghiDanh(const string& maNguoi) {
+        if (maNguoi.empty()) {
+            return KetQuaGhiDanh::MA_NGUOI_KHONG_HOP_LE;
+        }
+
+        if (daGhiDanh(maNguoi)) {
+            return KetQuaGhiDanh::TRUNG;
+        }
+
+        if (daDay()) {
+            return KetQuaGhiDanh::DAY;
+        }
+
+        dsGhiDanh.push_back(maNguoi);
         return KetQuaGhiDanh::THANH_CONG;
     }
- 
-    virtual LoaiPhien loai() const = 0;     
+
+    virtual LoaiPhien loai() const = 0;
     virtual string tenLoai() const = 0;
- 
-    virtual double phuPhi() const { return 0; }
-    virtual string moTaThem() const { return ""; }
-    string moTa() const {
-        string s = tenLoai() + " [" + ma + "] " + ten;
-        if (phong != nullptr) s += " - Phong " + phong->getTen();
-        s += " (" + to_string(soNguoi) + "/" + to_string(sucChua()) + ")";
-        s += moTaThem();
-        return s;
+
+    virtual double phuPhi() const {
+        return 0.0;
     }
- 
-    void hienThi() const { cout << moTa() << endl; }
+
+    virtual string moTaThem() const {
+        return "";
+    }
+
+    string moTa() const {
+        string ketQua = tenLoai() + " [" + ma + "] " + ten;
+
+        if (phong != NULL) {
+            ketQua += " - Phong " + phong->getTen();
+        } else {
+            ketQua += " - Chua bo tri phong";
+        }
+
+        ketQua += " (" + to_string(getSoNguoi())
+               + "/" + to_string(sucChua()) + ")";
+        ketQua += moTaThem();
+        return ketQua;
+    }
+
+    void hienThi() const {
+        cout << moTa() << endl;
+    }
 };
 int Phien::demPhien = 0;
- 
+
 class PhienHopChinh : public Phien {
 public:
-    PhienHopChinh(string m, string t, PhongHoi* p) : Phien(m, t, p) {}
-    LoaiPhien loai() const override { return LoaiPhien::HOP_CHINH; }     
-    string tenLoai() const override { return "Phien hop chinh"; }
+    PhienHopChinh(const string& ma, const string& ten, PhongHoi* phong)
+        : Phien(ma, ten, phong) {}
+
+    LoaiPhien loai() const override {
+        return LoaiPhien::HOP_CHINH;
+    }
+
+    string tenLoai() const override {
+        return "Phien hop chinh";
+    }
 };
- 
+
 class PhienThaoLuan : public PhienHopChinh {
 private:
     string chuDe;
+
 public:
-    PhienThaoLuan(string m, string t, PhongHoi* p, string cd) : PhienHopChinh(m, t, p), chuDe(cd) {}
-    string getChuDe() const { return chuDe; }
-    LoaiPhien loai() const override { return LoaiPhien::THAO_LUAN; }     
-    string tenLoai() const override { return "Phien thao luan"; }
-    string moTaThem() const override { return " - Chu de: " + chuDe; }
+    PhienThaoLuan(const string& ma,
+                  const string& ten,
+                  PhongHoi* phong,
+                  const string& chuDe)
+        : PhienHopChinh(ma, ten, phong), chuDe(chuDe) {}
+
+    string getChuDe() const {
+        return chuDe;
+    }
+
+    LoaiPhien loai() const override {
+        return LoaiPhien::THAO_LUAN;
+    }
+
+    string tenLoai() const override {
+        return "Phien thao luan";
+    }
+
+    string moTaThem() const override {
+        return " - Chu de: " + chuDe;
+    }
 };
- 
+
 class Workshop : public PhienThaoLuan {
 private:
     double phiNguyenLieu;
+
 public:
-    Workshop(string m, string t, PhongHoi* p, string cd, double phi)
-        : PhienThaoLuan(m, t, p, cd), phiNguyenLieu(phi) {}
-    LoaiPhien loai() const override { return LoaiPhien::WORKSHOP; }       
-    string tenLoai() const override { return "Workshop"; }
-    double phuPhi() const override { return phiNguyenLieu; }
+    Workshop(const string& ma,
+             const string& ten,
+             PhongHoi* phong,
+             const string& chuDe,
+             double phiNguyenLieu)
+        : PhienThaoLuan(ma, ten, phong, chuDe),
+          phiNguyenLieu(phiNguyenLieu > 0 ? phiNguyenLieu : 0.0) {}
+
+    LoaiPhien loai() const override {
+        return LoaiPhien::WORKSHOP;
+    }
+
+    string tenLoai() const override {
+        return "Workshop";
+    }
+
+    double phuPhi() const override {
+        return phiNguyenLieu;
+    }
+
     string moTaThem() const override {
-        return PhienThaoLuan::moTaThem() + " - Phu phi nguyen lieu: " + to_string((long long)phiNguyenLieu);
+        return PhienThaoLuan::moTaThem()
+             + " - Phu phi nguyen lieu: "
+             + to_string(static_cast<long long>(phiNguyenLieu));
     }
 };
- 
+
 class Ve {
 private:
     string maVe;
     string maNguoi;
     string maPhien;
     double gia;
+
 public:
-    Ve() : maVe(""), maNguoi(""), maPhien(""), gia(0) {}
-    Ve(string mv, string mn, string mp, double g) : maVe(mv), maNguoi(mn), maPhien(mp), gia(g) {}
- 
-    string getMaVe() const { return maVe; }
-    string getMaNguoi() const { return maNguoi; }
-    string getMaPhien() const { return maPhien; }
-    double getGia() const { return gia; }
- 
-    bool operator<(const Ve& v) const { return gia < v.gia; }
-    bool operator==(const Ve& v) const { return maVe == v.maVe; }
-    Ve& operator+=(double phi) {
-        if (phi > 0) gia += phi;
+    Ve() : maVe(""), maNguoi(""), maPhien(""), gia(0.0) {}
+
+    Ve(const string& maVe,
+       const string& maNguoi,
+       const string& maPhien,
+       double gia)
+        : maVe(maVe),
+          maNguoi(maNguoi),
+          maPhien(maPhien),
+          gia(gia >= 0 ? gia : 0.0) {}
+
+    string getMaVe() const {
+        return maVe;
+    }
+
+    string getMaNguoi() const {
+        return maNguoi;
+    }
+
+    string getMaPhien() const {
+        return maPhien;
+    }
+
+    double getGia() const {
+        return gia;
+    }
+
+    bool operator<(const Ve& ve) const {
+        return gia < ve.gia;
+    }
+
+    bool operator==(const Ve& ve) const {
+        return maVe == ve.maVe;
+    }
+
+    Ve& operator+=(double phuPhi) {
+        if (phuPhi > 0) {
+            gia += phuPhi;
+        }
         return *this;
     }
- 
-    friend ostream& operator<<(ostream& os, const Ve& v) {
-        os << "Ve " << v.maVe << " | Nguoi " << v.maNguoi << " | Phien " << v.maPhien
-           << " | Gia " << (long long)v.gia;
+
+    friend ostream& operator<<(ostream& os, const Ve& ve) {
+        os << "Ve " << ve.maVe
+           << " | Nguoi tham du: " << ve.maNguoi
+           << " | Phien: " << ve.maPhien
+           << " | Gia: " << ve.gia;
         return os;
     }
 };
