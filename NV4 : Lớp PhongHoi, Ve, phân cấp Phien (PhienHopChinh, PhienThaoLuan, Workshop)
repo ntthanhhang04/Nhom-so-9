@@ -1,5 +1,4 @@
-HoiNghi3
- · CPP
+
 #include <iostream>
 #include <string>
 using namespace std;
