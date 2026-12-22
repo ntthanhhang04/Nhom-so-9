@@ -6,6 +6,8 @@
 #include <iomanip>
 #include <limits>
 #include <cmath>
+#include <iomanip>
+#include <sstream>
 
 using namespace std;
 
@@ -137,20 +139,23 @@ public:
 
     bool daCheckIn(const string& maNguoi) const {
         for (size_t i = 0; i < dsCheckIn.size(); i++) {
-            if (dsCheckIn[i] == maNguoi) return true;
+            if (dsCheckIn[i] == maNguoi)
+                return true;
         }
         return false;
     }
 
     bool ghiNhanCheckIn(const string& maNguoi) {
-        if (daCheckIn(maNguoi) || daDayCheckIn()) return false;
+        if (daCheckIn(maNguoi) || daDayCheckIn())
+            return false;
         dsCheckIn.push_back(maNguoi);
         return true;
     }
 
     bool daGhiDanh(const string& maNguoi) const {
         for (int i = 0; i < soNguoi; i++) {
-            if (dsGhiDanh[i] == maNguoi) return true;
+            if (dsGhiDanh[i] == maNguoi)
+                return true;
         }
         return false;
     }
@@ -179,19 +184,28 @@ public:
     virtual string moTaThem() const { return ""; }
 
     string moTa() const {
-        string s = tenLoai() + " [" + ma + "] " + ten;
-        s += " | Ngay to chuc: Ngay " + to_string(ngayToChuc);
+    ostringstream out;
 
-        if (phong != NULL)
-            s += " | Ten phong: " + phong->getTen();
+    out << tenLoai() << " [" << ma << "] " << ten << "\n";
 
-        s += " | Da ghi danh: " + to_string(soNguoi)
-             + "/" + to_string(sucChua());
-        s += " | Da check-in: " + to_string(getSoNguoiCheckIn())
-             + "/" + to_string(sucChua());
+    out << "    " << left << setw(18) << "Ngay to chuc:"
+        << "Ngay " << ngayToChuc << "\n";
 
-        return s + moTaThem();
+    out << "    " << left << setw(18) << "Ten phong:"
+        << (phong != NULL ? phong->getTen() : "Chua co phong") << "\n";
+
+    out << "    " << left << setw(18) << "Da ghi danh:"
+        << soNguoi << "/" << sucChuaPhien << "\n";
+
+    out << "    " << left << setw(18) << "Da check-in:"
+        << getSoNguoiCheckIn() << "/" << sucChuaPhien;
+
+    if (!moTaThem().empty()) {
+        out << "\n    " << moTaThem();
     }
+
+    return out.str();
+}
 
     void hienThi() const {
         cout << moTa() << endl;
@@ -496,7 +510,8 @@ public:
 
     bool coPhongMa(const string& ma) const {
         for (size_t i = 0; i < dsPhong.size(); i++) {
-            if (dsPhong[i]->getMa() == ma) return true;
+            if (dsPhong[i]->getMa() == ma)
+                return true;
         }
         return false;
     }
@@ -513,7 +528,9 @@ public:
             return false;
         }
 
-        unique_ptr<NguoiThamDu> nguoi(NguoiThamDuFactory::taoNguoiThamDu(static_cast<int>(loai), ma, ten, email));
+        unique_ptr<NguoiThamDu> nguoi(
+            NguoiThamDuFactory::taoNguoiThamDu(
+                static_cast<int>(loai), ma, ten, email));
 
         if (!nguoi.get()) {
             thongBao = "Loai nguoi tham du khong hop le.";
@@ -536,7 +553,8 @@ public:
             return false;
         }
 
-        dsPhong.push_back(unique_ptr<PhongHoi>(new PhongHoi(ma, ten, sucChua)));
+        dsPhong.push_back(
+            unique_ptr<PhongHoi>(new PhongHoi(ma, ten, sucChua)));
         thongBao = "Tao phong hoi thanh cong.";
         return true;
     }
@@ -565,11 +583,8 @@ public:
             return false;
         }
 
-        if (sucChuaPhien <= 0 || sucChuaPhien > phong->getSucChua()) {
-            ostringstream ss;
-            ss << "Suc chua phien phai tu 1 den "
-               << phong->getSucChua() << " (suc chua cua phong).";
-            thongBao = ss.str();
+        if (sucChuaPhien > phong->getSucChua()) {
+		    thongBao = "Suc chua phien phai nho hon hoac bang suc chua cua phong.";
             return false;
         }
 
@@ -595,13 +610,16 @@ public:
         unique_ptr<Phien> phien;
 
         if (loai == LoaiPhien::HOP_CHINH) {
-            phien.reset(new PhienHopChinh(ma, ten, phong, ngayToChuc, sucChuaPhien));
+            phien.reset(new PhienHopChinh(
+                ma, ten, phong, ngayToChuc, sucChuaPhien));
         }
         else if (loai == LoaiPhien::THAO_LUAN) {
-            phien.reset(new PhienThaoLuan(ma, ten, phong, ngayToChuc, sucChuaPhien, chuDe));
+            phien.reset(new PhienThaoLuan(
+                ma, ten, phong, ngayToChuc, sucChuaPhien, chuDe));
         }
         else {
-            phien.reset(new Workshop(ma, ten, phong, ngayToChuc, sucChuaPhien, chuDe, phuPhi));
+            phien.reset(new Workshop(
+                ma, ten, phong, ngayToChuc, sucChuaPhien, chuDe, phuPhi));
         }
 
         dsPhien.push_back(std::move(phien));
@@ -692,7 +710,8 @@ public:
     }
 
     void hienThiDanhSachPhong() const {
-        if (dsPhong.empty()) return;
+        if (dsPhong.empty())
+            return;
 
         cout << "\n--- DANH SACH PHONG HOI ---\n";
         for (size_t i = 0; i < dsPhong.size(); i++)
@@ -777,8 +796,10 @@ public:
 
     static bool nhapChuoi(string thongBao, string& ketQua) {
         while (!ketThucNhap) {
-            if (!docDong(thongBao, ketQua)) return false;
-            if (!ketQua.empty()) return true;
+            if (!docDong(thongBao, ketQua))
+                return false;
+            if (!ketQua.empty())
+                return true;
 
             cout << "Du lieu khong duoc de trong. Vui long nhap lai.\n";
         }
@@ -790,7 +811,8 @@ public:
         string s;
 
         while (!ketThucNhap) {
-            if (!docDong(thongBao, s)) return false;
+            if (!docDong(thongBao, s))
+                return false;
 
             stringstream ss(s);
             int x;
@@ -811,7 +833,8 @@ public:
     static bool nhapSoNguyenMenu(string thongBao, int minVal,
                                  int maxVal, int& ketQua) {
         string s;
-        if (!docDong(thongBao, s)) return false;
+        if (!docDong(thongBao, s))
+            return false;
 
         stringstream ss(s);
         int x;
@@ -833,7 +856,8 @@ public:
         string s;
 
         while (!ketThucNhap) {
-            if (!docDong(thongBao, s)) return false;
+            if (!docDong(thongBao, s))
+                return false;
 
             stringstream ss(s);
             double x;
@@ -878,15 +902,22 @@ private:
              << "5. Ban to chuc\n";
 
         int loai;
-        if (!KiemTraNhap::nhapSoNguyen("Chon loai nguoi tham du: ", 1, 5, loai)) return;
+        if (!KiemTraNhap::nhapSoNguyen(
+                "Chon loai nguoi tham du: ", 1, 5, loai))
+            return;
 
         string ma, ten, email;
-        if (!KiemTraNhap::nhapChuoi("Ma nguoi tham du: ", ma)) return;
-        if (!KiemTraNhap::nhapChuoi("Ho ten: ", ten)) return;
-        if (!KiemTraNhap::nhapChuoi("Email: ", email)) return;
+        if (!KiemTraNhap::nhapChuoi("Ma nguoi tham du: ", ma))
+            return;
+        if (!KiemTraNhap::nhapChuoi("Ho ten: ", ten))
+            return;
+        if (!KiemTraNhap::nhapChuoi("Email: ", email))
+            return;
 
         string thongBao;
-        if (suKien.dangKyNguoiThamDu(static_cast<LoaiNguoiThamDu>(loai), ma, ten, email, thongBao)) {
+        if (suKien.dangKyNguoiThamDu(
+                static_cast<LoaiNguoiThamDu>(loai),
+                ma, ten, email, thongBao)) {
             cout << thongBao << endl;
         }
         else {
@@ -903,10 +934,14 @@ private:
             cout << "2. Tao phong hoi moi\n";
 
             int chon;
-            if (!KiemTraNhap::nhapSoNguyen("Lua chon: ", 1, 2, chon)) return false;
+            if (!KiemTraNhap::nhapSoNguyen(
+                    "Lua chon: ", 1, 2, chon))
+                return false;
 
             if (chon == 1) {
-                if (!KiemTraNhap::nhapChuoi("Nhap ma phong muon su dung: ", maPhong)) return false;
+                if (!KiemTraNhap::nhapChuoi(
+                        "Nhap ma phong muon su dung: ", maPhong))
+                    return false;
 
                 if (!suKien.coPhongMa(maPhong)) {
                     cout << "Khong tim thay ma phong. Huy thao tac tao phien.\n";
@@ -922,9 +957,13 @@ private:
         string ma, ten, thongBao;
         int sucChua;
 
-        if (!KiemTraNhap::nhapChuoi("Ma phong: ", ma)) return false;
-        if (!KiemTraNhap::nhapChuoi("Ten phong: ", ten)) return false;
-        if (!KiemTraNhap::nhapSoNguyen("Suc chua: ", 1, 100000, sucChua)) return false;
+        if (!KiemTraNhap::nhapChuoi("Ma phong: ", ma))
+            return false;
+        if (!KiemTraNhap::nhapChuoi("Ten phong: ", ten))
+            return false;
+        if (!KiemTraNhap::nhapSoNguyen(
+                "Suc chua: ", 1, 100000, sucChua))
+            return false;
 
         if (!suKien.themPhong(ma, ten, sucChua, thongBao)) {
             cout << "Loi: " << thongBao << endl;
@@ -942,7 +981,8 @@ private:
              << suKien.getSoNgayToChuc() << " ngay.\n";
 
         string maPhong;
-        if (!chuanBiPhong(suKien, maPhong)) return;
+        if (!chuanBiPhong(suKien, maPhong))
+            return;
 
         cout << "\nLoai phien:\n"
              << "1. Phien hop chinh\n"
@@ -950,26 +990,42 @@ private:
              << "3. Workshop\n";
 
         int loai, ngayToChuc, sucChuaPhien;
-        if (!KiemTraNhap::nhapSoNguyen("Chon loai phien: ", 1, 3, loai)) return;
+        if (!KiemTraNhap::nhapSoNguyen(
+                "Chon loai phien: ", 1, 3, loai))
+            return;
 
         string ma, ten, chuDe = "", thongBao;
         double phuPhi = 0;
 
-        if (!KiemTraNhap::nhapChuoi("Ma phien: ", ma)) return;
-        if (!KiemTraNhap::nhapChuoi("Ten phien: ", ten)) return;
-        if (!KiemTraNhap::nhapSoNguyen("Chon ngay to chuc cua phien (1-2): ", 1, 2, ngayToChuc)) return;
-        if (!KiemTraNhap::nhapSoNguyen("Suc chua toi da cua phien: ", 1, 100000, sucChuaPhien)) return;
+        if (!KiemTraNhap::nhapChuoi("Ma phien: ", ma))
+            return;
+        if (!KiemTraNhap::nhapChuoi("Ten phien: ", ten))
+            return;
+        if (!KiemTraNhap::nhapSoNguyen(
+                "Chon ngay to chuc cua phien (1-2): ",
+                1, 2, ngayToChuc))
+            return;
+        if (!KiemTraNhap::nhapSoNguyen(
+                "Suc chua toi da cua phien: ",
+                1, 100000, sucChuaPhien))
+            return;
 
         if (loai == 2 || loai == 3) {
-            if (!KiemTraNhap::nhapChuoi("Chu de: ", chuDe)) return;
+            if (!KiemTraNhap::nhapChuoi("Chu de: ", chuDe))
+                return;
         }
 
         if (loai == 3) {
-            if (!KiemTraNhap::nhapSoThuc("Phu phi nguyen lieu (VND, co the nhap 0): ", 0, phuPhi)) return;
+            if (!KiemTraNhap::nhapSoThuc(
+                    "Phu phi nguyen lieu (VND, co the nhap 0): ",
+                    0, phuPhi))
+                return;
         }
 
-        if (suKien.taoPhien(static_cast<LoaiPhien>(loai - 1), ma, ten, maPhong,
-                            ngayToChuc, sucChuaPhien, chuDe, phuPhi, thongBao)) {
+        if (suKien.taoPhien(
+                static_cast<LoaiPhien>(loai - 1),
+                ma, ten, maPhong, ngayToChuc,
+                sucChuaPhien, chuDe, phuPhi, thongBao)) {
             cout << thongBao << endl;
         }
         else {
@@ -986,8 +1042,10 @@ private:
         suKien.hienThiDanhSachPhien();
 
         string maNguoi, maPhien;
-        if (!KiemTraNhap::nhapChuoi("Ma nguoi tham du: ", maNguoi)) return;
-        if (!KiemTraNhap::nhapChuoi("Ma phien: ", maPhien)) return;
+        if (!KiemTraNhap::nhapChuoi("Ma nguoi tham du: ", maNguoi))
+            return;
+        if (!KiemTraNhap::nhapChuoi("Ma phien: ", maPhien))
+            return;
 
         KetQuaGhiDanhSuKien kq = suKien.ghiDanhVaoPhien(maNguoi, maPhien);
         switch (kq) {
@@ -1015,8 +1073,10 @@ private:
     static void kiemTraVaoCua(SuKien& suKien) {
         string maNguoi, maPhien;
 
-        if (!KiemTraNhap::nhapChuoi("Ma nguoi tham du: ", maNguoi)) return;
-        if (!KiemTraNhap::nhapChuoi("Ma phien: ", maPhien)) return;
+        if (!KiemTraNhap::nhapChuoi("Ma nguoi tham du: ", maNguoi))
+            return;
+        if (!KiemTraNhap::nhapChuoi("Ma phien: ", maPhien))
+            return;
 
         KetQuaVaoCua kq = suKien.kiemTraVaoCua(maNguoi, maPhien);
         switch (kq) {
@@ -1045,7 +1105,9 @@ private:
     }
 
     static void tinhTongThu(SuKien& suKien) {
-        cout << "\nTong thu phi hien tai: " << dinhDangTien(suKien.tinhTongThu()) << " VND\n";
+        cout << "\nTong thu phi hien tai: "
+             << dinhDangTien(suKien.tinhTongThu())
+             << " VND\n";
     }
 
     static void danhSachTheoPhien(SuKien& suKien) {
@@ -1057,7 +1119,9 @@ private:
         suKien.hienThiDanhSachPhien();
 
         string maPhien;
-        if (!KiemTraNhap::nhapChuoi("Nhap ma phien can xem danh sach: ", maPhien)) return;
+        if (!KiemTraNhap::nhapChuoi(
+                "Nhap ma phien can xem danh sach: ", maPhien))
+            return;
 
         suKien.hienThiDanhSachTheoPhien(maPhien);
     }
@@ -1079,7 +1143,8 @@ public:
             cout << "0. Thoat\n";
             cout << "================================================\n";
 
-            if (!KiemTraNhap::nhapSoNguyenMenu("Lua chon cua ban: ", 0, 6, chon)) {
+            if (!KiemTraNhap::nhapSoNguyenMenu(
+                    "Lua chon cua ban: ", 0, 6, chon)) {
                 if (KiemTraNhap::hetDuLieu())
                     break;
                 continue;
