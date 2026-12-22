@@ -1,11 +1,3 @@
-#include <iostream>
-#include <string>
-#include <vector>
-#include <sstream>
-#include <iomanip>
-#include <cstddef>
-using namespace std;
-
 enum class LoaiPhien { HOP_CHINH, THAO_LUAN, WORKSHOP };
 enum class KetQuaGhiDanh { THANH_CONG, TRUNG, DAY };
 
